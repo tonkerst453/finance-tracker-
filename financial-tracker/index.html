@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Tracker Pro - Advanced Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-purple: #7c3aed;
+            --secondary-pink: #ec4899;
+            --light-purple: #a78bfa;
+            --light-pink: #f472b6;
+            --dark-purple: #6d28d9;
+            --dark-pink: #be185d;
+            --accent-blue: #06b6d4;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+            --warning-yellow: #f59e0b;
+            --info-cyan: #06b6d4;
+            --text-white: #ffffff;
+            --text-light: rgba(255, 255, 255, 0.8 );
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --glass-blur: 25px;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #ec4899 75%, #7c3aed 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2),
+                        inset 0 1px 3px rgba(255, 255, 255, 0.4),
+                        0 0 40px rgba(236, 72, 153, 0.2),
+                        0 0 80px rgba(124, 58, 237, 0.15);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+            animation: shimmer 4s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            50% { transform: translate(-40%, -40%) rotate(180deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 16px 50px rgba(31, 38, 135, 0.3),
+                        inset 0 1px 3px rgba(255, 255, 255, 0.5),
+                        0 0 50px rgba(236, 72, 153, 0.3),
+                        0 0 100px rgba(124, 58, 237, 0.2);
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15),
+                        0 0 30px rgba(236, 72, 153, 0.15);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .summary-card:hover::after {
+            left: 100%;
+        }
+
+        .summary-card:hover {
+            background: rgba(255, 255, 255, 0.16);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2),
+                        0 0 40px rgba(236, 72, 153, 0.2);
+        }
+
+        .summary-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .summary-value {
+            color: var(--text-white);
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .income-color { color: var(--success-green); }
+        .expense-color { color: var(--danger-red); }
+        .balance-color { color: var(--info-cyan); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-white);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            color: var(--text-white);
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-family: inherit;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1),
+                        0 0 20px rgba(236, 72, 153, 0.4),
+                        0 0 40px rgba(124, 58, 237, 0.25);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'white\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e" );
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            padding-right: 45px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-pink) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            box-shadow: 0 8px 25px rgba(236, 72, 153, 0.5),
+                        0 0 25px rgba(124, 58, 237, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.25);
+            transition: left 0.4s ease;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(236, 72, 153, 0.6),
+                        0 0 35px rgba(124, 58, 237, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .section-title {
+            color: var(--text-white);
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 18px;
+            color: var(--text-light);
+            transition: var(--transition-smooth);
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-white);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .budget-section {
+            animation: fadeInUp 0.8s ease-out 0.7s both;
+        }
+
+        .budget-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 15px;
+            transition: var(--transition-smooth);
+        }
+
+        .budget-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            color: var(--text-white);
+            font-weight: 700;
+        }
+
+        .budget-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .budget-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-green), var(--info-cyan));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .budget-bar.warning {
+            background: linear-gradient(90deg, var(--warning-yellow), var(--danger-red));
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .transactions-section {
+            grid-column: 1 / -1;
+            animation: fadeInUp 0.8s ease-out 0.8s both;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        th {
+            padding: 18px;
+            text-align: left;
+            color: var(--text-white);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1.2px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        td {
+            padding: 16px 18px;
+            color: var(--text-light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.95rem;
+        }
+
+        tbody tr {
+            transition: var(--transition-smooth);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.01);
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: rgba(124, 58, 237, 0.3);
+            color: var(--text-white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(124, 58, 237, 0.5);
+        }
+
+        .amount-income {
+            color: var(--success-green);
+            font-weight: 700;
+        }
+
+        .amount-expense {
+            color: var(--danger-red);
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-white);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition-smooth);
+            width: auto;
+            box-shadow: none;
+            text-transform: none;
+            letter-spacing: normal;
+            font-weight: 600;
+        }
+
+        .edit-btn:hover {
+            background: rgba(6, 182, 212, 0.3);
+            border-color: var(--info-cyan);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: var(--danger-red);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            margin: 5% auto;
+            padding: 40px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-btn {
+            color: var(--text-white);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .close-btn:hover {
+            color: var(--secondary-pink);
+        }
+
+        .no-transactions {
+            display: none;
+        }
+
+        .no-transactions.show {
+            display: table-row;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .glass-card {
+                padding: 25px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Financial Tracker Pro</h1>
+            <p class="subtitle">Advanced Financial Management & Analytics</p>
+        </header>
+
+        <div class="glass-card summary-grid">
+            <div class="summary-card">
+                <div class="summary-label"><i class="fas fa-arrow-up"></i> Total Income</div>
+                <div class="summary-value income-color" id="totalIncome">$0.00</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label"><i class="fas fa-arrow-down"></i> Total Expenses</div>
+                <div class="summary-value expense-color" id="totalExpenses">$0.00</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label"><i class="fas fa-wallet"></i> Current Balance</div>
+                <div class="summary-value balance-color" id="currentBalance">$0.00</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="glass-card form-section">
+                <h2 class="section-title"><i class="fas fa-plus-circle"></i> Add Transaction</h2>
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-pen"></i> Description</label>
+                        <input type="text" id="description" placeholder="e.g., Grocery Shopping" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="amount"><i class="fas fa-dollar-sign"></i> Amount</label>
+                            <input type="number" id="amount" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="type"><i class="fas fa-exchange-alt"></i> Type</label>
+                            <select id="type" required>
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category"><i class="fas fa-tag"></i> Category</label>
+                            <select id="category" required>
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transport</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="health">Health</option>
+                                <option value="salary">Salary</option>
+                                <option value="investment">Investment</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date"><i class="fas fa-calendar"></i> Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                    </div>
+
+                    <button type="submit"><i class="fas fa-check"></i> Add Transaction</button>
+                </form>
+            </div>
+
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-chart-pie"></i> Quick Stats</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-list"></i> Total Transactions</div>
+                        <div class="stat-value" id="transactionCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-average"></i> Average Transaction</div>
+                        <div class="stat-value" id="avgTransaction">$0.00</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-arrow-up"></i> Largest Income</div>
+                        <div class="stat-value income-color" id="maxIncome">$0.00</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-arrow-down"></i> Largest Expense</div>
+                        <div class="stat-value expense-color" id="maxExpense">$0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-pie-chart"></i> Expense Breakdown</h2>
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-bar-chart"></i> Monthly Trends</h2>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card budget-section">
+            <h2 class="section-title"><i class="fas fa-bullseye"></i> Monthly Budgets</h2>
+            <div id="budgetContainer"></div>
+        </div>
+
+        <div class="glass-card transactions-section">
+            <h2 class="section-title"><i class="fas fa-list-ul"></i> Recent Transactions</h2>
+            <div class="table-wrapper">
+                <table id="transactionTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr class="no-transactions show">
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">📭</div>
+                                    <div class="empty-state-text">No transactions yet. Start by adding one!</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Financial Tracker Pro. Advanced Financial Management with AI-Powered Insights.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Data storage
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let budgets = JSON.parse(localStorage.getItem('budgets')) || {
+            'food': 300,
+            'transport': 150,
+            'utilities': 200,
+            'entertainment': 100,
+            'shopping': 200,
+            'health': 100
+        };
+
+        // Category colors
+        const categoryColors = {
+            'food': '#FF6B6B',
+            'transport': '#4ECDC4',
+            'utilities': '#FFE66D',
+            'entertainment': '#95E1D3',
+            'shopping': '#F38181',
+            'health': '#AA96DA',
+            'salary': '#10b981',
+            'investment': '#06b6d4',
+            'other': '#A8DADC'
+        };
+
+        // DOM elements
+        const form = document.getElementById('transactionForm');
+        const descriptionInput = document.getElementById('description');
+        const amountInput = document.getElementById('amount');
+        const typeInput = document.getElementById('type');
+        const categoryInput = document.getElementById('category');
+        const dateInput = document.getElementById('date');
+        const tableBody = document.getElementById('tableBody');
+        const totalIncomeEl = document.getElementById('totalIncome');
+        const totalExpensesEl = document.getElementById('totalExpenses');
+        const currentBalanceEl = document.getElementById('currentBalance');
+        const transactionCountEl = document.getElementById('transactionCount');
+        const avgTransactionEl = document.getElementById('avgTransaction');
+        const maxIncomeEl = document.getElementById('maxIncome');
+        const maxExpenseEl = document.getElementById('maxExpense');
+        const budgetContainer = document.getElementById('budgetContainer');
+
+        let expenseChart, trendChart;
+
+        // Event listeners
+        form.addEventListener('submit', addTransaction);
+
+        // Add transaction
+        function addTransaction(e) {
+            e.preventDefault();
+
+            const transaction = {
+                id: Date.now(),
+                description: descriptionInput.value,
+                amount: parseFloat(amountInput.value),
+                type: typeInput.value,
+                category: categoryInput.value,
+                date: dateInput.value
+            };
+
+            transactions.push(transaction);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+
+            form.reset();
+            dateInput.valueAsDate = new Date();
+
+            renderTransactions();
+            updateSummary();
+            updateCharts();
+            renderBudgets();
+        }
+
+        // Render transactions
+        function renderTransactions() {
+            tableBody.innerHTML = '';
+
+            if (transactions.length === 0) {
+                tableBody.innerHTML = `
+                    <tr class="no-transactions show">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <div class="empty-state-text">No transactions yet. Start by adding one!</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach(transaction => {
+                const row = document.createElement('tr');
+                const amountClass = transaction.type === 'income' ? 'amount-income' : 'amount-expense';
+                const amountSign = transaction.type === 'income' ? '+' : '-';
+
+                row.innerHTML = `
+                    <td>${new Date(transaction.date).toLocaleDateString()}</td>
+                    <td>${transaction.description}</td>
+                    <td><span class="category-badge">${transaction.category}</span></td>
+                    <td>${transaction.type.charAt(0).toUpperCase() + transaction.type.slice(1)}</td>
+                    <td class="${amountClass}">${amountSign}$${transaction.amount.toFixed(2)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="delete-btn" onclick="deleteTransaction(${transaction.id})"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Delete transaction
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            renderTransactions();
+            updateSummary();
+            updateCharts();
+            renderBudgets();
+        }
+
+        // Update summary
+        function updateSummary() {
+            const totalIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const totalExpenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const balance = totalIncome - totalExpenses;
+
+            totalIncomeEl.textContent = `$${totalIncome.toFixed(2)}`;
+            totalExpensesEl.textContent = `$${totalExpenses.toFixed(2)}`;
+            currentBalanceEl.textContent = `$${balance.toFixed(2)}`;
+
+            transactionCountEl.textContent = transactions.length;
+
+            if (transactions.length > 0) {
+                const avgAmount = transactions.reduce((sum, t) => sum + t.amount, 0) / transactions.length;
+                avgTransactionEl.textContent = `$${avgAmount.toFixed(2)}`;
+
+                const incomes = transactions.filter(t => t.type === 'income').map(t => t.amount);
+                const expenses = transactions.filter(t => t.type === 'expense').map(t => t.amount);
+
+                maxIncomeEl.textContent = incomes.length > 0 ? `$${Math.max(...incomes).toFixed(2)}` : '$0.00';
+                maxExpenseEl.textContent = expenses.length > 0 ? `$${Math.max(...expenses).toFixed(2)}` : '$0.00';
+            } else {
+                avgTransactionEl.textContent = '$0.00';
+                maxIncomeEl.textContent = '$0.00';
+                maxExpenseEl.textContent = '$0.00';
+            }
+        }
+
+        // Update charts
+        function updateCharts() {
+            updateExpenseChart();
+            updateTrendChart();
+        }
+
+        // Update expense chart
+        function updateExpenseChart() {
+            const expensesByCategory = {};
+            transactions
+                .filter(t => t.type === 'expense')
+                .forEach(t => {
+                    expensesByCategory[t.category] = (expensesByCategory[t.category] || 0) + t.amount;
+                });
+
+            const labels = Object.keys(expensesByCategory);
+            const data = Object.values(expensesByCategory);
+            const colors = labels.map(label => categoryColors[label] || '#A8DADC');
+
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            if (expenseChart) expenseChart.destroy();
+
+            expenseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update trend chart
+        function updateTrendChart() {
+            const monthlyData = {};
+            transactions.forEach(t => {
+                const month = new Date(t.date).toLocaleString('default', { month: 'short' });
+                if (!monthlyData[month]) monthlyData[month] = { income: 0, expense: 0 };
+                if (t.type === 'income') monthlyData[month].income += t.amount;
+                else monthlyData[month].expense += t.amount;
+            });
+
+            const months = Object.keys(monthlyData);
+            const incomeData = months.map(m => monthlyData[m].income);
+            const expenseData = months.map(m => monthlyData[m].expense);
+
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            if (trendChart) trendChart.destroy();
+
+            trendChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: incomeData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: '#10b981',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Expenses',
+                            data: expenseData,
+                            backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                            borderColor: '#ef4444',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: 'rgba(255, 255, 255, 0.8)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'rgba(255, 255, 255, 0.8)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render budgets
+        function renderBudgets() {
+            budgetContainer.innerHTML = '';
+
+            Object.keys(budgets).forEach(category => {
+                const budget = budgets[category];
+                const spent = transactions
+                    .filter(t => t.type === 'expense' && t.category === category)
+                    .reduce((sum, t) => sum + t.amount, 0);
+
+                const percentage = Math.min((spent / budget) * 100, 100);
+                const isWarning = percentage > 80;
+
+                const budgetItem = document.createElement('div');
+                budgetItem.className = 'budget-item';
+                budgetItem.innerHTML = `
+                    <div class="budget-header">
+                        <span>${category.charAt(0).toUpperCase() + category.slice(1)}</span>
+                        <span>$${spent.toFixed(2)} / $${budget.toFixed(2)}</span>
+                    </div>
+                    <div class="budget-progress">
+                        <div class="budget-bar ${isWarning ? 'warning' : ''}" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+
+                budgetContainer.appendChild(budgetItem);
+            });
+        }
+
+        // Initial render
+        renderTransactions();
+        updateSummary();
+        updateCharts();
+        renderBudgets();
+    </script>
+</body>
+</html>

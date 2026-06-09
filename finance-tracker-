@@ -1,0 +1,104 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)  # Enable CORS for all routes
+
+transactions = []  # In-memory storage for transactions
+budgets = {
+    "food": 300,
+    "transport": 150,
+    "utilities": 200,
+    "entertainment": 100,
+    "shopping": 200,
+    "health": 100,
+    "other": 50
+}  # In-memory storage for budgets
+
+
+@app.route("/transactions", methods=["GET"])
+def get_transactions():
+    """Retrieve all stored transactions."""
+    return jsonify(transactions)
+
+
+@app.route("/transactions", methods=["POST"])
+def add_transaction():
+    """Add a new transaction to the tracker."""
+    data = request.get_json()
+    if not data or not all(key in data for key in ["description", "amount", "type", "category", "date"]):
+        return jsonify({"error": "Missing transaction data"}), 400
+
+    transaction = {
+        "id": len(transactions) + 1,  # Simple ID generation
+        "description": data["description"],
+        "amount": float(data["amount"]),
+        "type": data["type"],
+        "category": data["category"],
+        "date": data["date"]
+    }
+    transactions.append(transaction)
+    return jsonify(transaction), 201
+
+
+@app.route("/transactions/<int:transaction_id>", methods=["DELETE"])
+def delete_transaction(transaction_id):
+    """Delete a transaction by its ID."""
+    global transactions
+    initial_len = len(transactions)
+    transactions = [t for t in transactions if t["id"] != transaction_id]
+    if len(transactions) < initial_len:
+        return jsonify({"message": "Transaction deleted"}), 200
+    return jsonify({"error": "Transaction not found"}), 404
+
+
+@app.route("/summary", methods=["GET"])
+def get_summary():
+    """Calculate and return financial summary (total income, expenses, balance) and categorized spending."""
+    total_income = sum(t["amount"] for t in transactions if t["type"] == "income")
+    total_expenses = sum(t["amount"] for t in transactions if t["type"] == "expense")
+    balance = total_income - total_expenses
+
+    expenses_by_category = {}
+    for category in budgets.keys():  # Initialize all budget categories to 0
+        expenses_by_category[category] = 0
+
+    for t in transactions:
+        if t["type"] == "expense":
+            category = t["category"].lower()  # Ensure category is lowercase for matching
+            if category in expenses_by_category:
+                expenses_by_category[category] += t["amount"]
+            else:
+                # Handle uncategorized expenses if necessary, or add to 'other'
+                expenses_by_category["other"] = expenses_by_category.get("other", 0) + t["amount"]
+
+    return jsonify({
+        "totalIncome": total_income,
+        "totalExpenses": total_expenses,
+        "balance": balance,
+        "expensesByCategory": expenses_by_category
+    })
+
+
+@app.route("/budgets", methods=["GET"])
+def get_budgets():
+    """Retrieve current budget limits."""
+    return jsonify(budgets)
+
+
+@app.route("/budgets", methods=["POST"])
+def set_budget():
+    """Set or update budget limits for categories."""
+    data = request.get_json()
+    if not data or "category" not in data or "amount" not in data:
+        return jsonify({"error": "Missing category or amount for budget"}), 400
+
+    category = data["category"].lower()
+    amount = float(data["amount"])
+
+    budgets[category] = amount
+    return jsonify({"message": f"Budget for {category} updated to {amount}"}), 200
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
