@@ -125,6 +125,7 @@ export default function AIInsights() {
                   <div className={"w-8 h-8 rounded-md flex items-center justify-center " + card.bg}>
                     <card.icon className={"w-4 h-4 " + card.color} />
                   </div>
+                </div>
                 <p className="font-mono text-xl font-bold">{card.value}</p>
                 <p className="text-xs text-muted-foreground mt-1">{card.detail}</p>
               </motion.div>
@@ -173,6 +174,7 @@ export default function AIInsights() {
                   Past performance is not indicative of future results.
                 </p>
               </div>
+            </div>
           </motion.div>
         </div>
       </main>
