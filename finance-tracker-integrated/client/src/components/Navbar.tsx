@@ -1,7 +1,16 @@
 import { Link, useLocation } from "wouter";
-import { TrendingUp, LayoutDashboard, ArrowLeftRight, BarChart3, Sparkles, Bot, Menu, X } from "lucide-react";
+import {
+  TrendingUp,
+  LayoutDashboard,
+  ArrowLeftRight,
+  BarChart3,
+  Bot,
+  Menu,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import BrandLogo from "@/components/BrandLogo";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -19,20 +28,8 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
       <nav className="container flex items-center justify-between h-16">
-        {/* Logo */}
         <Link href="/">
-          <div className="flex items-center gap-2">
-            <img
-              src="/manus-storage/logo_08d3117e.png"
-              alt="Ledger"
-              className="w-8 h-8"
-            />
-            <span className="font-display font-bold text-lg tracking-tight">
-              Ledger{" "}
-              <span className="text-amber">Pro</span>
-
-            </span>
-          </div>
+          <BrandLogo />
         </Link>
 
         {/* Desktop Nav */}

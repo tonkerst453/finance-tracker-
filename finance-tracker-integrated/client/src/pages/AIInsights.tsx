@@ -82,7 +82,7 @@ export default function AIInsights() {
           "## Credit Score Improvement\n\n### Key Factors\n1. **Payment History** (35%) - Pay on time\n2. **Credit Utilization** (30%) - Keep below 30%\n3. **Credit History Length** (15%) - Keep old accounts open\n4. **New Credit** (10%) - Limit hard inquiries\n5. **Credit Mix** (10%) - Diverse credit types\n\n### Steps\n- Set up autopay for minimum payments\n- Request credit limit increases\n- Check your credit report annually",
       };
 
-      const response = aiResponses[content] || "## AI Financial Insight\n\nThank you for your question! Here's a personalized analysis:\n\n### Key Takeaways\n- Consider diversifying across asset classes\n- Review your portfolio quarterly\n- Maintain an emergency fund of 3-6 months of expenses\n\n### Quick Tip\n> The stock market is a device for transferring money from the impatient to the patient.\n\nWould you like me to dive deeper into any specific area?";
+      const response = aiResponses[content as keyof typeof aiResponses] || "## AI Financial Insight\n\nThank you for your question! Here's a personalized analysis:\n\n### Key Takeaways\n- Consider diversifying across asset classes\n- Review your portfolio quarterly\n- Maintain an emergency fund of 3-6 months of expenses\n\n### Quick Tip\n> The stock market is a device for transferring money from the impatient to the patient.\n\nWould you like me to dive deeper into any specific area?";
 
       setMessages((prev) => [
         ...prev,

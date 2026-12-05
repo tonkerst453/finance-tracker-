@@ -5,7 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { VisualsProvider } from "./contexts/VisualsContext";
-import GlobalLineWavesHost from "./components/GlobalLineWavesHost";
+import Dither from "./components/Dither";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Currency from "./pages/Currency";
@@ -37,7 +37,24 @@ function App() {
         <VisualsProvider>
           <TooltipProvider>
             <Toaster />
-            <GlobalLineWavesHost />
+            <div
+              className="fixed inset-0 pointer-events-none"
+              style={{ zIndex: 0 }}
+              aria-hidden="true"
+            >
+              <Dither
+                waveColor="#d99a2b"
+                backgroundColor="#080b12"
+                colorNum={4}
+                pixelSize={3}
+                waveSpeed={0.025}
+                waveFrequency={2.6}
+                waveAmplitude={0.28}
+                mouseEffect="reveal"
+                mouseRadius={0.42}
+                mouseStrength={0.45}
+              />
+            </div>
             <div style={{ position: 'relative', zIndex: 1 }}>
               <Router />
             </div>
